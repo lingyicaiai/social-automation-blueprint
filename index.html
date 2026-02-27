@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Automation Blueprint</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:920px;margin:20px auto;padding:0 16px;background:#0b1020;color:#e6e9f2}
+    h1{font-size:28px;margin-bottom:6px}.sub{color:#9aa3b2;margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .card{background:#121933;border:1px solid #24305a;border-radius:12px;padding:12px}
+    label{display:block;font-size:13px;color:#aeb6c5;margin:8px 0 6px}
+    input,select,textarea,button{width:100%;border-radius:10px;border:1px solid #2b3a6a;background:#0f1630;color:#f0f2f8;padding:10px}
+    textarea{min-height:90px}
+    button{margin-top:12px;background:#4f7cff;border:none;font-weight:600;cursor:pointer}
+    pre{white-space:pre-wrap;background:#0a1128;border:1px solid #20305e;padding:14px;border-radius:12px;line-height:1.45}
+  </style>
+</head>
+<body>
+  <h1>Social Automation Blueprint</h1>
+  <div class="sub">Turn a vague “I need automation for posting” request into a concrete, no-code execution plan.</div>
+  <div class="grid">
+    <div class="card">
+      <label>Primary goal</label>
+      <input id="goal" placeholder="e.g. get inbound leads from X" />
+      <label>Platforms</label>
+      <input id="platforms" placeholder="X, LinkedIn, Reddit" />
+      <label>Post frequency</label>
+      <select id="freq"><option>Daily</option><option>3x/week</option><option>Weekly</option></select>
+      <label>Target audience</label>
+      <input id="aud" placeholder="Indie hackers, SaaS founders" />
+      <label>Content source</label>
+      <select id="src"><option>Blog posts</option><option>Product updates</option><option>News curation</option><option>Mixed notes</option></select>
+      <button id="gen">Generate Blueprint</button>
+    </div>
+    <div class="card">
+      <label>Output</label>
+      <pre id="out">Fill inputs and click Generate Blueprint.</pre>
+    </div>
+  </div>
+<script>
+function flow(platforms,src){
+  return `Trigger: New ${src.toLowerCase()} item → Formatter (headline + hook + CTA) →\nRouter: split by platform (${platforms}) →\nTemplate mapper: platform character limits + tone →\nApproval step (manual yes/no) →\nPublish queue + result log (sheet/notion).`;
+}
+function bucket(goal,aud){
+  return [
+    `1) Problem posts: call out pain points blocking ${aud}`,
+    `2) Proof posts: before/after outcomes tied to ${goal}`,
+    `3) Behind-the-scenes: what you automated this week`,
+    `4) CTA posts: invite DM/reply with a specific keyword`
+  ].join("\n");
+}
+
+document.getElementById('gen').onclick=()=>{
+  const g=document.getElementById('goal').value||'Grow qualified engagement';
+  const p=document.getElementById('platforms').value||'X, LinkedIn';
+  const f=document.getElementById('freq').value;
+  const a=document.getElementById('aud').value||'founders';
+  const s=document.getElementById('src').value;
+  const txt=`AUTOMATION BLUEPRINT\n\nGoal\n- ${g}\n\nExecution cadence\n- ${f}\n- Weekly batch: draft 7 hooks in 45 min\n- Daily: 10 min approval + queue\n\nContent buckets\n${bucket(g,a)}\n\nWorkflow (n8n/Zapier-ready)\n${flow(p,s)}\n\nPrompt template\n"Rewrite this source into 3 ${p} post variants. Keep one insight per post, add one concrete CTA, and avoid hype words."\n\nSuccess metrics\n- Reply rate\n- Profile clicks\n- Lead DMs per week\n\nFirst 7-day MVP checklist\n- Day 1: set source + template map\n- Day 2: create workflow with manual approval\n- Day 3-7: run and log metrics`; 
+  document.getElementById('out').textContent=txt;
+};
+</script>
+</body>
+</html>
